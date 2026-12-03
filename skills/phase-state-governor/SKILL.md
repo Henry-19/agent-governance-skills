@@ -234,3 +234,6 @@ To achieve deterministic software engineering quality without the token bloat or
 5. **Coexistence Rule with `yagni-minimalist-architect`:**
    - Do **not** run competing external harnesses (e.g., raw `superpowers` + `ponytail`) simultaneously, as their mandates collide and inflate token usage.
    - Inside SkillAgent, `phase-state-governor` owns **multi-phase structure, TDD, and stage gates**, while `yagni-minimalist-architect` owns **minimalism and deletion during Pass 2**—complementary by design with zero conflict.
+6. **Bounded Harness Self-Improvement & Structured Session Handoff:**
+   - **Propose → Probe → Compose (from `google-research/harness2`):** When a recurring workflow fails, refine the *harness* (skill rules, scripts, checklists) using a concrete contrastive probe (at most 1–2 bounded iterations—never unbounded recursive loops that stall task latency) and persist distilled lessons to `reports/learnings.md`.
+   - **Clean Session Handoff (from `mattpocock/skills`):** Before running `/compact` or transferring work to a fresh agent session, ensure `.agent/state.md` records completed slices, active blockers, exact next file/command, and open decisions so zero context is lost.
