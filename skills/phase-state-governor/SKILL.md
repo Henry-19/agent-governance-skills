@@ -1,9 +1,10 @@
 ---
 name: phase-state-governor
 description: >-
-  Deterministic phase-driven execution engine for AI coding agents. Enforces structured stage-gate
-  progression across document phases, in-place atomic state tracking, clean code with zero file clutter,
-  phase-level legal and compliance guardrails, and context/token budget optimization.
+  Enforces a deterministic stage-gate execution pipeline with in-place state
+  tracking, zero-junk workspace hygiene, legal/compliance guardrails, and
+  token-budget control. Use when running a multi-phase, document-driven
+  engineering task that needs gating.
 ---
 
 # Phase-State Governor (SKILL.md)
@@ -98,13 +99,13 @@ AI agents frequently degrade project stability by generating duplicate progress 
 
 ## 4. Clean Code & Zero-Junk Workspace Rules
 
-To prevent project rot, spaghetti code, and cluttered workspaces:
+To prevent project rot, spaghetti code, and cluttered workspaces (see `references/clean-code-and-zero-junk.md`):
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────┐
 │                       ZERO-JUNK WORKSPACE MANDATE                         │
 ├─────────────────────────────────────┬─────────────────────────────────────┤
-│ ❌ PROHIBITED HABITS                │ ✅ REQUIRED PRACTICES               │
+│ PROHIBITED HABITS                   │ REQUIRED PRACTICES                  │
 ├─────────────────────────────────────┼─────────────────────────────────────┤
 │ • Creating `file_backup.py` or `.bak`│ • Trust Git version control         │
 │ • Leaving test runners like `test.js`│ • Put tests in standard `/tests/`   │
@@ -118,15 +119,13 @@ To prevent project rot, spaghetti code, and cluttered workspaces:
 
 - **File Cleanup Protocol:** Before declaring any phase complete, the agent must run an automated workspace check (`git status --porcelain` or folder sweep). Any file not part of the explicit deliverables must be deleted immediately.
 - **Code Conciseness:** Write self-documenting code with clear type annotations. Avoid redundant boilerplate comments that simply restate syntax.
-- **Git Commit & Push Attribution Mandate (Sole Author Enforcement):**
-  - **Strictly Exactly One Author:** All git commits and push operations must record strictly **one single author** corresponding to the repository owner / primary developer (`git config user.name` and `git config user.email`).
-  - **Absolute Ban on Co-Authors:** Never include `Co-authored-by:` trailers, multiple author lines, or auxiliary agent signatures in git commit messages or push payloads. All git history must reflect sole authorship.
+- **Git Policy:** Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
 ---
 
 ## 5. Phase-Gated Legal & Compliance Guardrails
 
-Legal checks are integrated directly into phase transitions rather than postponed to production deployment:
+Legal checks are integrated directly into phase transitions rather than postponed to production deployment (see `references/legal-compliance-matrix.md`):
 
 ### 1. Open-Source License Compatibility
 - **Permissive Whitelist:** `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`.
@@ -151,7 +150,7 @@ To ensure maximum speed, minimal token cost, and prevent agent hallucinations:
 1. **Lazy Context Slicing & Parallel Tool Batching:**
    - **Do not read entire documents repeatedly.** Read only the section headers relevant to the active phase.
    - For files exceeding 300 lines, use targeted byte/line offset reads.
-   - **Batch Tool Calls & Zero-Prompt Execution:** Integrate **`autonomous-hyper-velocity-governor`**—batch independent `read_file`, `write_file`, and `edit_file` calls into a single turn, use Rust-powered CLIs (`rg`, `fd`, `uv`, `typst`, `cargo`), and never ask conversational permission before reading or writing project files.
+   - **Batch Tool Calls & Zero-Prompt Execution:** Integrate **`autonomous-hyper-velocity-governor`** (if installed)—batch independent `read_file`, `write_file`, and `edit_file` calls into a single turn, use Rust-powered CLIs (`rg`, `fd`, `uv`, `typst`, `cargo`), and never ask conversational permission before reading or writing project files.
 2. **Phase Token Budget & Early Stopping:**
    - **Planning & Spec Phase:** $\le 10\%$ of conversation token budget.
    - **Implementation Phase:** $\le 65\%$ of conversation token budget.
@@ -211,7 +210,7 @@ When orchestrating a full software project from `.specs/` and `.agent/state.md`,
 - All generated project specifications (`.specs/*`), state trackers (`.agent/state.md`), `README.md`, commit messages, and inline code comments MUST be written strictly in clear, professional **English**—regardless of the user's conversation language.
 
 ### 4. GitHub Phase Branching & Smart Skip Policy
-- **Standard Phases (`risk: standard` | `critical`):** Upon passing Gate 3 (Verification), commit all phase changes (Sole Author, zero `Co-authored-by:`), create/checkout a dedicated phase branch (e.g., `phase/02-db-auth`), and push to `origin` (`git push -u origin phase/02-db-auth`).
+- **Standard Phases (`risk: standard` | `critical`):** Upon passing Gate 3 (Verification), commit all phase changes per `references/shared/git-policy.md`, create/checkout a dedicated phase branch (e.g., `phase/02-db-auth`), and run `git push -u origin phase/02-db-auth` as a standalone command.
 - **Smart Skip (`risk: trivial`):** For simple, deterministic boilerplate phases that cannot fail (e.g., initial directory layout, static lint config), skip creating a separate remote branch and batch the commit into the next standard phase's branch, while still checking off the tasks in `.agent/state.md`.
 - **Auto-Approvable Git Command Hygiene:** Never chain `git add`, `git commit`, and `git push` into one command string, and avoid varying `-C <path>` flags on `git push` when inside the active workspace. Always run `git push -u origin <branch>` (or `git push origin main`) as a clean standalone command so prefix-based "Always Allow" approvals persist across phases without re-prompting.
 
@@ -233,7 +232,27 @@ To achieve deterministic software engineering quality without the token bloat or
    - **Pass 2 (YAGNI & Code Quality Sweep):** Prune dead code, speculative abstractions, and unnecessary dependencies before committing.
 5. **Coexistence Rule with `yagni-minimalist-architect`:**
    - Do **not** run competing external harnesses (e.g., raw `superpowers` + `ponytail`) simultaneously, as their mandates collide and inflate token usage.
-   - Inside SkillAgent, `phase-state-governor` owns **multi-phase structure, TDD, and stage gates**, while `yagni-minimalist-architect` owns **minimalism and deletion during Pass 2**—complementary by design with zero conflict.
+   - Inside SkillAgent, `phase-state-governor` owns **multi-phase structure, TDD, and stage gates**, while `yagni-minimalist-architect` (if installed) owns **minimalism and deletion during Pass 2**—complementary by design with zero conflict.
 6. **Bounded Harness Self-Improvement & Structured Session Handoff:**
    - **Propose → Probe → Compose (from `google-research/harness2`):** When a recurring workflow fails, refine the *harness* (skill rules, scripts, checklists) using a concrete contrastive probe (at most 1–2 bounded iterations—never unbounded recursive loops that stall task latency) and persist distilled lessons to `reports/learnings.md`.
    - **Clean Session Handoff (from `mattpocock/skills`):** Before running `/compact` or transferring work to a fresh agent session, ensure `.agent/state.md` records completed slices, active blockers, exact next file/command, and open decisions so zero context is lost.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Skip Phase 1 legal check; we'll audit licenses at launch." | Copyleft contamination or PII leaks in seeds are expensive to unwind later. |
+| "Create a quick `notes_v2.md` instead of editing `.agent/state.md`." | Duplicate trackers cause state drift. Edit `.agent/state.md` atomically in place. |
+| "Deploy first and check localhost after." | Unverified builds break in prod. Localhost preview gate is mandatory. |
+
+## Red Flags
+
+- Duplicate state files (`TODO_v2.md`, `.bak`, stray scratch scripts) in workspace.
+- Spec modified without recalculating SHA-256 hash in `.agent/state.md`.
+- Three consecutive failed repair attempts without triggering the circuit breaker.
+
+## Verification
+
+- [ ] `.agent/state.md` updated atomically in-place with current phase status and spec SHA-256.
+- [ ] Workspace clean (`git status --porcelain` shows only intended deliverables).
+- [ ] All phase tests/linters pass and localhost preview verified (if applicable).

@@ -14,7 +14,7 @@ Use this exact structure when initializing or maintaining the project's single s
 ## Metadata
 - **Project Name:** [Insert Project Name]
 - **Target Specification:** `docs/spec.md`
-- **Spec Integrity Hash (SHA-256):** `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- **Spec Integrity Hash (SHA-256):** `<sha256-of-docs-spec-md>`
 - **Current Phase:** Phase 2: Core Domain Logic
 - **Execution Status:** IN_PROGRESS <!-- [NOT_STARTED | IN_PROGRESS | BLOCKED | COMPLETED] -->
 - **Last Updated:** 2026-11-20T18:30:00Z
